@@ -18,6 +18,9 @@
         <form action="/trackInvoice" method="post">
             <input type="submit" value="Invoice Tracker">
         </form>
+        <form action="{{ url_for('simple_vote') }}" method="get">
+            <input type="submit" value="Simple Vote">
+        </form>
         <form action="/log" method="post">
             <input type="submit" value="User Log">
         </form>
