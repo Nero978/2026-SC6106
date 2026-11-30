@@ -1,6 +1,8 @@
 #blockchain application
 
-from flask import Flask, render_template, request
+from contextlib import closing
+
+from flask import Flask, redirect, render_template, request, url_for
 import sqlite3
 import datetime
 
@@ -13,14 +15,11 @@ def index():
 @app.route("/main", methods=["GET","POST"])
 def main():
     name = request.form.get("q")
-    t = datetime.datetime.now()
-    conn = sqlite3.connect('user.db')
-    c = conn.cursor()
-    c.execute("INSERT INTO user (name,timestamp) values(?,?)",(name,t))
-    conn.commit()
-    c.close()
-    conn.close()
-    return(render_template("main.html"))
+    if name is not None:
+        t = datetime.datetime.now()
+        with closing(sqlite3.connect("user.db")) as conn, conn:
+            conn.execute("INSERT INTO user (name, timestamp) VALUES (?, ?)", (name, t))
+    return render_template("main.html", logs_cleared=request.args.get("logs_cleared") == "1")
 
 @app.route("/transferMoney", methods=["GET","POST"])
 def transferMoney():
@@ -46,6 +45,12 @@ def log():
     c.close()
     conn.close()
     return(render_template("log.html",r=r))
+
+@app.post("/log/clear")
+def clear_logs():
+    with closing(sqlite3.connect("user.db")) as conn, conn:
+        conn.execute("DELETE FROM user")
+    return redirect(url_for("main", logs_cleared=1), code=303)
 
 if __name__ == "__main__":
     app.run()
